@@ -48,53 +48,48 @@
 
 #![warn(missing_docs)]
 
-use egui_miniquad::EguiMq;
-use macroquad::prelude::*;
-use miniquad as mq;
+use frogquad::miniquad as mq;
+use {egui_miniquad::EguiMq, frogquad::FrogCx};
 
 pub use egui_miniquad::egui;
-pub use macroquad;
+pub use frogquad;
 
 /// Macroquad integration for egui
-pub struct EguiMqInteg {
+pub struct EguiFrogquad {
     egui_mq: EguiMq,
     input_subscriber_id: usize,
 }
 
-impl Default for EguiMqInteg {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl EguiMqInteg {
+impl EguiFrogquad {
     /// Create a new integration
-    pub fn new() -> Self {
+    pub fn new(fc: &mut FrogCx) -> Self {
         Self {
-            egui_mq: EguiMq::new(unsafe { get_internal_gl() }.quad_context),
-            input_subscriber_id: macroquad::input::utils::register_input_subscriber(),
+            egui_mq: EguiMq::new(&mut *fc.backend),
+            input_subscriber_id: frogquad::input::utils::register_input_subscriber(fc),
         }
     }
     /// Do the egui ui update
-    pub fn ui<F>(&mut self, f: F)
+    pub fn ui<F>(&mut self, fc: &mut FrogCx, f: F)
     where
-        F: FnMut(&mut dyn mq::RenderingBackend, &egui::Context),
+        F: FnMut(&mut dyn mq::RenderingBackend, &mut egui::Ui),
     {
-        let gl = unsafe { get_internal_gl() };
-        macroquad::input::utils::repeat_all_miniquad_input(self, self.input_subscriber_id);
+        frogquad::input::utils::repeat_all_miniquad_input(fc, self, self.input_subscriber_id);
 
-        self.egui_mq.run(gl.quad_context, f);
+        self.egui_mq.run(&mut *fc.backend, f);
     }
     /// Draw the ui
-    pub fn draw(&mut self) {
-        let mut gl = unsafe { get_internal_gl() };
+    pub fn draw(&mut self, fc: &mut FrogCx) {
         // Ensure that macroquad's shapes are not goint to be lost, and draw them now
-        gl.flush();
-        self.egui_mq.draw(gl.quad_context);
+        fc.perform_render_passes();
+        self.egui_mq.draw(&mut *fc.backend);
+    }
+    /// Returns the egui context
+    pub fn context(&self) -> &egui::Context {
+        self.egui_mq.egui_ctx()
     }
 }
 
-impl mq::EventHandler for EguiMqInteg {
+impl mq::EventHandler for EguiFrogquad {
     fn update(&mut self) {}
 
     fn draw(&mut self) {}

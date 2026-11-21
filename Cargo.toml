@@ -1,12 +1,10 @@
 [package]
-name = "egui-macroquad"
-version = "0.16.0"
-authors = ["Ilya Sheprut <optozorax@gmail.com>"]
+name = "egui-frogquad"
+version = "0.17.0"
+authors = ["Ilya Sheprut <optozorax@gmail.com>", "crumblingstatue"]
 edition = "2024"
 license = "MIT/Apache-2.0"
-homepage = "https://github.com/optozorax/egui-macroquad"
-repository = "https://github.com/optozorax/egui-macroquad"
-description = "Bindings between egui and macroquad"
+description = "Bindings between egui and frogquad"
 readme = "README.md"
 categories = ["gui", "game-development"]
 keywords = ["gui", "imgui", "immediate", "portable", "gamedev"]
@@ -19,14 +17,11 @@ include = [
 
 [dependencies]
 egui-miniquad = { git = "https://github.com/crumblingstatue/egui-miniquad.git" }
-macroquad = { version="0.4.14", default-features=false }
-
-[features]
-default = ["audio"]
-audio = ["macroquad/audio"]
+frogquad = { version="0.5", default-features=false }
 
 [dev-dependencies]
-egui_demo_lib = "0.33"
+egui_demo_lib = "0.37"
+egui_system_font_frog.git = "https://github.com/crumblingstatue/egui_system_font_frog.git"
 
 [profile.release]
 opt-level = 2

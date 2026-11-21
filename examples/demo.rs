@@ -1,72 +1,101 @@
-use {egui_macroquad::EguiMqInteg, egui_macroquad::egui, macroquad::prelude::*};
+use {
+    egui_frogquad::EguiFrogquad,
+    egui_miniquad::egui,
+    egui_system_font_frog::SystemFontProvider,
+    frogquad::{Camera2D, Color, FrogCx, glam::vec2, miniquad::conf::Conf},
+    std::sync::Arc,
+};
 
 fn window_conf() -> Conf {
     Conf {
-        window_title: "egui with macroquad".to_owned(),
+        window_title: "egui with frogquad".to_owned(),
         high_dpi: true,
         ..Default::default()
     }
 }
 
-fn draw_primitives() {
-    draw_line(-0.4, 0.4, -0.8, 0.9, 0.05, BLUE);
-    draw_rectangle(-0.1, 0.1, 0.2, 0.2, GREEN);
-    draw_circle(0., 0., 0.1, YELLOW);
+fn draw_primitives(fc: &mut FrogCx) {
+    fc.draw_line(-0.4, 0.4, -0.8, 0.9, 0.05, Color::BLUE);
+    fc.draw_rectangle(-0.1, 0.1, 0.2, 0.2, Color::GREEN);
+    fc.draw_circle(0., 0., 0.1, Color::YELLOW);
 }
 
-#[macroquad::main(window_conf)]
-async fn main() {
-    let mut show_egui_demo_windows = false;
-    let mut egui_demo_windows = egui_demo_lib::DemoWindows::default();
-    let mut draw_primitives_after_egui = false;
+struct EguiDemoApp {
+    efrog: EguiFrogquad,
+    show_egui_demo_windows: bool,
+    egui_demo_windows: egui_demo_lib::DemoWindows,
+    draw_primitives_after_egui: bool,
+    pixels_per_point: Option<f32>,
+}
 
-    let mut pixels_per_point: Option<f32> = None;
-    let mut integ = EguiMqInteg::new();
+impl EguiDemoApp {
+    fn new(fc: &mut FrogCx) -> Self {
+        let show_egui_demo_windows = false;
+        let egui_demo_windows = egui_demo_lib::DemoWindows::default();
+        let draw_primitives_after_egui = false;
 
-    loop {
-        clear_background(WHITE);
+        let pixels_per_point: Option<f32> = None;
+        let efrog = EguiFrogquad::new(fc);
+        efrog
+            .context()
+            .add_font_provider(Arc::new(SystemFontProvider::new()));
+        Self {
+            show_egui_demo_windows,
+            egui_demo_windows,
+            draw_primitives_after_egui,
+            pixels_per_point,
+            efrog,
+        }
+    }
+}
 
-        integ.ui(|_, egui_ctx| {
-            if pixels_per_point.is_none() {
-                pixels_per_point = Some(egui_ctx.pixels_per_point());
+impl frogquad::App for EguiDemoApp {
+    fn update(&mut self, fc: &mut frogquad::FrogCx) {
+        fc.clear_background(Color::WHITE);
+
+        self.efrog.ui(fc, |_, ui| {
+            if self.pixels_per_point.is_none() {
+                self.pixels_per_point = Some(ui.pixels_per_point());
             }
 
-            if show_egui_demo_windows {
-                egui_demo_windows.ui(egui_ctx);
+            if self.show_egui_demo_windows {
+                self.egui_demo_windows.ui(ui);
             }
 
-            egui::Window::new("egui ❤ macroquad").show(egui_ctx, |ui| {
-                ui.checkbox(&mut show_egui_demo_windows, "Show egui demo windows");
+            egui::Window::new("egui ❤️ frogquad").show(ui, |ui| {
+                ui.checkbox(&mut self.show_egui_demo_windows, "Show egui demo windows");
                 ui.checkbox(
-                    &mut draw_primitives_after_egui,
-                    "Draw macroquad primitives after egui",
+                    &mut self.draw_primitives_after_egui,
+                    "Draw frogquad primitives after egui",
                 );
 
                 let response = ui.add(
-                    egui::Slider::new(pixels_per_point.as_mut().unwrap(), 0.75..=3.0)
+                    egui::Slider::new(self.pixels_per_point.as_mut().unwrap(), 0.75..=3.0)
                         .logarithmic(true),
                 );
 
                 // Don't change scale while dragging the slider
                 if response.drag_stopped() {
-                    egui_ctx.set_pixels_per_point(pixels_per_point.unwrap());
+                    ui.set_pixels_per_point(self.pixels_per_point.unwrap());
                 }
             });
         });
 
-        set_camera(&Camera2D {
-            zoom: vec2(1., -screen_width() / screen_height()),
+        fc.set_camera(&Camera2D {
+            zoom: vec2(1., -fc.screen_width() / fc.screen_height()),
             ..Default::default()
         });
 
-        if !draw_primitives_after_egui {
-            draw_primitives();
+        if !self.draw_primitives_after_egui {
+            draw_primitives(fc);
         }
-        integ.draw();
-        if draw_primitives_after_egui {
-            draw_primitives();
+        self.efrog.draw(fc);
+        if self.draw_primitives_after_egui {
+            draw_primitives(fc);
         }
-
-        next_frame().await
     }
+}
+
+fn main() {
+    frogquad::start(window_conf(), EguiDemoApp::new);
 }
