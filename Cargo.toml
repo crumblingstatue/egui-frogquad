@@ -17,7 +17,7 @@ include = [
 
 [dependencies]
 egui-miniquad = { git = "https://github.com/crumblingstatue/egui-miniquad.git" }
-frogquad = { version="0.5", default-features=false }
+frogquad = { version="0.6", default-features=false }
 
 [dev-dependencies]
 egui_demo_lib = "0.37"
