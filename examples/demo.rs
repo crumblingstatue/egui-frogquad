@@ -26,6 +26,7 @@ struct EguiDemoApp {
     egui_demo_windows: egui_demo_lib::DemoWindows,
     draw_primitives_after_egui: bool,
     pixels_per_point: Option<f32>,
+    cursor_grabbed: bool,
 }
 
 impl EguiDemoApp {
@@ -45,6 +46,7 @@ impl EguiDemoApp {
             draw_primitives_after_egui,
             pixels_per_point,
             efrog,
+            cursor_grabbed: false,
         }
     }
 }
@@ -53,7 +55,7 @@ impl frogquad::App for EguiDemoApp {
     fn update(&mut self, fc: &mut frogquad::FrogCx) {
         fc.clear_background(Color::WHITE);
 
-        self.efrog.ui(fc, |_, ui| {
+        self.efrog.ui(fc, |ui, fc| {
             if self.pixels_per_point.is_none() {
                 self.pixels_per_point = Some(ui.pixels_per_point());
             }
@@ -77,6 +79,14 @@ impl frogquad::App for EguiDemoApp {
                 // Don't change scale while dragging the slider
                 if response.drag_stopped() {
                     ui.set_pixels_per_point(self.pixels_per_point.unwrap());
+                }
+
+                // Demonstrate being able to interact with frogquad from inside the ui closure
+                if ui
+                    .checkbox(&mut self.cursor_grabbed, "Cursor grab")
+                    .clicked()
+                {
+                    fc.set_cursor_grab(self.cursor_grabbed);
                 }
             });
         });

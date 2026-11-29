@@ -69,13 +69,15 @@ impl EguiFrogquad {
         }
     }
     /// Do the egui ui update
-    pub fn ui<F>(&mut self, fc: &mut FrogCx, f: F)
+    pub fn ui<F>(&mut self, fc: &mut FrogCx, mut f: F)
     where
-        F: FnMut(&mut dyn mq::RenderingBackend, &mut egui::Ui),
+        F: FnMut(&mut egui::Ui, &mut FrogCx),
     {
         frogquad::input::utils::repeat_all_miniquad_input(fc, self, self.input_subscriber_id);
 
-        self.egui_mq.run(&mut *fc.backend, f);
+        self.egui_mq.run(|ui| {
+            f(ui, fc);
+        });
     }
     /// Draw the ui
     pub fn draw(&mut self, fc: &mut FrogCx) {
