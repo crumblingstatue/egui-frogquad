@@ -1,6 +1,6 @@
 use {
     egui_frogquad::EguiFrogquad,
-    egui_miniquad::egui,
+    egui_frogquad::egui,
     egui_system_font_frog::SystemFontProvider,
     frogquad::{Camera2D, Color, FrogCx, glam::vec2, miniquad::conf::Conf},
     std::sync::Arc,

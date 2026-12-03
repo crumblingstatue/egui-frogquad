@@ -49,10 +49,12 @@
 #![warn(missing_docs)]
 
 use frogquad::miniquad as mq;
-use {egui_miniquad::EguiMq, frogquad::FrogCx};
+use {frogquad::FrogCx, miniquad::EguiMq};
 
-pub use egui_miniquad::egui;
+pub use egui;
 pub use frogquad;
+
+mod miniquad;
 
 /// Macroquad integration for egui
 pub struct EguiFrogquad {
