@@ -5,6 +5,7 @@ authors = ["Ilya Sheprut <optozorax@gmail.com>", "crumblingstatue"]
 edition = "2024"
 license = "MIT/Apache-2.0"
 description = "Bindings between egui and frogquad"
+repository = "https://github.com/crumblingstatue/egui-frogquad"
 readme = "README.md"
 categories = ["gui", "game-development"]
 keywords = ["gui", "imgui", "immediate", "portable", "gamedev"]
