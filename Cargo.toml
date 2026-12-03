@@ -1,6 +1,6 @@
 [package]
 name = "egui-frogquad"
-version = "0.17.0"
+version = "0.18.0"
 authors = ["Ilya Sheprut <optozorax@gmail.com>", "crumblingstatue"]
 edition = "2024"
 license = "MIT/Apache-2.0"
