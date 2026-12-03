@@ -1,50 +1,51 @@
-//! # egui bindings for macroquad
+//! egui integration for frogquad
 //!
-//! Macroquad integration for egui.
+//! ## Example
 //!
-//! [Web demo.](https://optozorax.github.io/egui-macroquad/)
+//! ```no_run
+//! use egui_frogquad::EguiFrogquad;
+//! use frogquad::FrogCx;
 //!
-//! # Usage
+//! struct MyApp {
+//!     efrog: EguiFrogquad,
+//!     click_count: u32,
+//! }
 //!
-//! - Create a new integration with [`EguiMqInteg::new`].
-//! - Call [`EguiMqInteg::ui`] to do the egui ui
-//! - Call [`EguiMqInteg::draw`] to draw the ui
-//!
-//! Here is the small example on how to use this library:
-//! ```rust
-//! use macroquad::prelude::*;
-//!
-//! #[macroquad::main("egui with macroquad")]
-//! async fn main() {
-//!     let mut integ = egui_macroquad::EguiMqInteg::new();
-//!     loop {
-//!         clear_background(WHITE);
-//!
-//!         // Process keys, mouse etc.
-//!
-//!         integ.ui(|_, egui_ctx| {
-//!             egui::Window::new("egui ❤ macroquad")
-//!                 .show(egui_ctx, |ui| {
-//!                     ui.label("Test");
-//!                 });
-//!         });
-//!
-//!         // Draw things before egui
-//!
-//!         integ.draw();
-//!
-//!         // Draw things after egui
-//!
-//!         next_frame().await;
+//! impl MyApp {
+//!     fn new(fc: &mut FrogCx) -> Self {
+//!         Self {
+//!             efrog: EguiFrogquad::new(fc),
+//!             click_count: 0,
+//!         }
 //!     }
 //! }
+//!
+//! impl frogquad::App for MyApp {
+//!     fn update(&mut self, fc: &mut FrogCx) {
+//!         self.efrog.ui(fc, |ui, _fc| {
+//!             egui::Frame::new()
+//!                 .fill(egui::Color32::from_rgb(25, 25, 50))
+//!                 .inner_margin(8.0)
+//!                 .corner_radius(4.0)
+//!                 .stroke((1.0, egui::Color32::WHITE))
+//!                 .show(ui, |ui| {
+//!                     ui.label("Hello world!");
+//!                     if ui.button("Click me!").clicked() {
+//!                         self.click_count += 1;
+//!                     }
+//!                     if self.click_count != 0 {
+//!                         ui.label(format!("Clicked {} times", self.click_count));
+//!                     }
+//!                 });
+//!         });
+//!         self.efrog.draw(fc);
+//!     }
+//! }
+//!
+//! fn main() {
+//!     frogquad::start("Hello World", MyApp::new);
+//! }
 //! ```
-//!
-//! # Building
-//!
-//! Building for native and for web works just as in `macroquad`. You can read about it [here](https://github.com/not-fl3/miniquad/#building-examples). Or you could look at building example at [egui-miniquad](https://github.com/not-fl3/egui-miniquad).
-//!
-//! But for wasm you will need to include two more `.js` files, which is plugins for quads, instruction is written [here](https://github.com/optozorax/quad-url).
 
 #![warn(missing_docs)]
 
